@@ -27,6 +27,32 @@ is optional. Use it explicitly if your alias matches a command name.
 2fa --help
 ```
 
-Secrets are NOT encrypted 
+The database is stored in `~/.2fa-cli/secrets.db`. Encryption is off by default.
 
-The database is stored in `~/.2fa-cli/secrets.db`.
+## Database encryption
+
+Set a passphrase to encrypt your saved TOTP seeds. Aliases stay readable by
+default, so `2fa list` and `2fa BASE32_SECRET` can run without an unlock prompt
+when they only need the alias index. Generating a code from a saved seed asks
+for the passphrase at a hidden prompt.
+
+```sh
+2fa passphrase add
+2fa passphrase change
+2fa passphrase remove
+2fa password --encrypt-indices
+2fa password --decrypt-indices
+2fa get --secret BASE32_SECRET
+```
+
+`pass` and `password` are aliases for `passphrase`. Removing the passphrase
+converts the database back to plaintext after confirmation.
+
+With a passphrase set, `--encrypt-indices` uses SQLCipher to encrypt the whole
+database, including aliases. `--decrypt-indices` makes aliases readable again
+and keeps seeds encrypted. Existing SQLCipher databases keep their aliases
+encrypted until you run `--decrypt-indices`. Use `get --secret` to generate a
+code from a raw key without opening the database in either mode.
+
+Enabling encryption converts the active database. Existing plaintext backups
+and copies still contain the original secrets.

@@ -9,8 +9,11 @@ authors = [
 requires-python = ">=3.14"
 dependencies = [
     "copykitten>=2.1.0",
+    "cryptography>=46",
+    "filelock>=3.20",
     "loguru>=0.8.0",
     "pyotp>=2.12.1",
+    "sqlcipher3>=0.6.5",
 ]
 
 [project.scripts]
