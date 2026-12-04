@@ -297,26 +297,13 @@ class Database:
         )
         self.db.commit()
 
-    def list_aliases(self, show_codes, digits, interval):
-        if not show_codes:
-            for (alias,) in self.db.execute("SELECT alias FROM secrets ORDER BY alias"):
-                print(alias)
-            return
-        rows = self.db.execute(
-            """
-            SELECT
-                alias, secret
-            FROM
-                secrets
-            ORDER BY
-                alias
-            """
-        ).fetchall()
+    def list_aliases(self):
+        for (alias,) in self.db.execute("SELECT alias FROM secrets ORDER BY alias"):
+            yield alias
 
-        for alias, value in rows:
-            secret = self._read_seed(alias, value)
-            code = generate_code(secret, digits=digits, interval=interval)
-            print(f"{alias} {code}")
+    def list_seeds(self):
+        for alias, value in self.db.execute("SELECT alias, secret FROM secrets ORDER BY alias"):
+            yield alias, self._read_seed(alias, value)
 
     def get_code(self, alias_or_secret, digits=DEFAULT_DIGITS, interval=DEFAULT_INTERVAL):
         row = self.db.execute(

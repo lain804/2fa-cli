@@ -21,6 +21,8 @@ uv tool install git+https://github.com/lain804/2fa-cli.git
 2fa get --secret BASE32_SECRET  # Generate without opening the database
 2fa list
 2fa list --show-codes
+2fa list --show-secrets               # Print saved seeds in plaintext
+2fa list --show-codes --show-secrets  # Show codes first
 2fa rename example work
 2fa update work NEW_BASE32_SECRET
 2fa remove work

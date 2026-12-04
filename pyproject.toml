@@ -14,6 +14,7 @@ dependencies = [
     "loguru>=0.8.0",
     "pyotp>=2.12.1",
     "sqlcipher3>=0.6.5",
+    "wcwidth>=0.9.6",
 ]
 
 [project.scripts]

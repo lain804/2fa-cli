@@ -12,6 +12,7 @@ import copykitten
 from filelock import Timeout as FileLockTimeout
 from loguru import logger
 from sqlcipher3 import Error as SQLiteError
+from wcwidth import wcswidth
 
 from _2fa_cli.database import (
     Database,
@@ -62,6 +63,52 @@ def show_code(code, copy):
         print(code)
 
 
+def table_cell(value):
+    return "".join(
+        character if character.isprintable() or character == "\u200d" else ascii(character)[1:-1]
+        for character in value
+    )
+
+
+def print_table(headers, rows):
+    cells = [[table_cell(value) for value in row] for row in rows]
+    columns = zip(headers, *cells, strict=True)
+    widths = [max(map(wcswidth, column)) for column in columns]
+    divider = ["-" * width for width in widths]
+    for row in [headers, divider, *cells]:
+        padded = [
+            value + " " * (width - wcswidth(value))
+            for value, width in zip(row[:-1], widths[:-1], strict=True)
+        ]
+        print("  ".join([*padded, row[-1]]))
+
+
+def show_entries(db, args):
+    if not (args.show_codes or args.show_secrets):
+        for alias in db.list_aliases():
+            print(alias)
+        return
+
+    code_position = 0 if args.show_secrets else 1
+    headers = ["Alias"]
+    if args.show_codes:
+        headers.insert(code_position, "Code")
+    if args.show_secrets:
+        headers.append("Secret")
+
+    rows = []
+    for alias, secret in db.list_seeds():
+        row = [alias]
+        if args.show_codes:
+            code = generate_code(secret, digits=args.digits, interval=args.interval)
+            row.insert(code_position, code)
+        if args.show_secrets:
+            row.append(secret)
+        rows.append(row)
+    if rows:
+        print_table(headers, rows)
+
+
 def run_database_command(db, args):
     match args.command:
         case "add":
@@ -76,7 +123,7 @@ def run_database_command(db, args):
             code = db.get_code(args.alias_or_secret, digits=args.digits, interval=args.interval)
             show_code(code, args.copy)
         case "list":
-            db.list_aliases(show_codes=args.show_codes, digits=args.digits, interval=args.interval)
+            show_entries(db, args)
         case "passphrase":
             manage_passphrase(db, args)
 
@@ -130,7 +177,8 @@ def main():
     list_codes = commands.add_parser("list",aliases=["ls"], parents=[base])
     list_codes.set_defaults(command="list")
 
-    list_codes.add_argument("--show-codes", action="store_true", default=False, help="Show codes next to aliases")
+    list_codes.add_argument("--show-codes", action="store_true", help="Show current codes")
+    list_codes.add_argument("--show-secrets", action="store_true", help="Print saved TOTP seeds in plaintext")
 
     passphrase = commands.add_parser("passphrase", aliases=["pass", "password"])
     passphrase.set_defaults(command="passphrase", index_encryption=None)
