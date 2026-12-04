@@ -16,12 +16,13 @@ If your shell can’t find `2fa` after installing with uv, run `uv tool update-s
 
 ## Use
 
-Replace `BASE32_SECRET` with the setup key from your account.
+Replace `BASE32_SECRET` with the setup key from your account. The `get` command
+is optional. Use it explicitly if your alias matches a command name.
 
 ```sh
-2fa get BASE32_SECRET
+2fa BASE32_SECRET
 2fa add example BASE32_SECRET
-2fa get example
+2fa example
 2fa list
 2fa --help
 ```

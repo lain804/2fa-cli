@@ -8,9 +8,18 @@ from _2fa_cli.constants import (
     DEFAULT_INTERVAL
 )
 
+class InvalidSecretError(ValueError):
+    pass
+
 # default is 112 but we adjust the subclass to 80 because some websites do that
 class _TOTP(pyotp.TOTP):
     min_secret_length_bits = MINIMUM_SECRET_LENGTH
+
+    def byte_secret(self) -> bytes:
+        try:
+            return super().byte_secret()
+        except ValueError as error:
+            raise InvalidSecretError(str(error)) from error
 
 class Database:
     def __init__(self, database_name=DEFAULT_DATABASE_NAME):
@@ -128,10 +137,13 @@ class Database:
         else:
             secret = alias_or_secret
 
-        code = _TOTP(
-            s=secret,
-            interval=interval,
-            digits=digits
-        ).now()
-
-        return code
+        try:
+            return _TOTP(
+                s=secret,
+                interval=interval,
+                digits=digits
+            ).now()
+        except InvalidSecretError as error:
+            if row is not None:
+                raise ValueError(f"invalid secret for saved alias: {error}") from error
+            raise
