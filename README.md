@@ -51,8 +51,9 @@ converts the database back to plaintext after confirmation.
 With a passphrase set, `--encrypt-indices` uses SQLCipher to encrypt the whole
 database, including aliases. `--decrypt-indices` makes aliases readable again
 and keeps seeds encrypted. Existing SQLCipher databases keep their aliases
-encrypted until you run `--decrypt-indices`. Use `get --secret` to generate a
-code from a raw key without opening the database in either mode.
+encrypted until you run `--decrypt-indices`. The same options are available as
+`--encrypt-names` and `--decrypt-names`. Use `get --secret` to generate a code
+from a raw key without opening the database in either mode.
 
 Enabling encryption converts the active database. Existing plaintext backups
 and copies still contain the original secrets.

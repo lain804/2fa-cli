@@ -136,11 +136,11 @@ def main():
     passphrase.set_defaults(command="passphrase", index_encryption=None)
     index_options = passphrase.add_mutually_exclusive_group()
     index_options.add_argument(
-        "--encrypt-indices", dest="index_encryption", action="store_const", const=True,
+        "--encrypt-indices", "--encrypt-names", dest="index_encryption", action="store_const", const=True,
         help="Encrypt saved aliases as well as seeds",
     )
     index_options.add_argument(
-        "--decrypt-indices", dest="index_encryption", action="store_const", const=False,
+        "--decrypt-indices", "--decrypt-names", dest="index_encryption", action="store_const", const=False,
         help="Make aliases readable while keeping seeds encrypted",
     )
     actions = passphrase.add_subparsers(dest="passphrase_action")
