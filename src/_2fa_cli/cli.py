@@ -49,6 +49,7 @@ def main():
     add.add_argument("secret", type=str)
 
     remove = commands.add_parser("remove",aliases=["rm"])
+    remove.set_defaults(command="remove")
     remove.add_argument("alias", type=str)
 
     rename = commands.add_parser("rename",aliases=["ren","mv"])
@@ -57,6 +58,7 @@ def main():
     rename.add_argument("alias_to", type=str)
 
     update = commands.add_parser("update",aliases=["upd"])
+    update.set_defaults(command="update")
     update.add_argument("alias",type=str)
     update.add_argument("secret", type=str)
 

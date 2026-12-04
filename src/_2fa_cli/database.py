@@ -61,7 +61,7 @@ class Database:
             """,
             [alias]
         )
-        self.commit()
+        self.db.commit()
 
     def update_alias(self, alias_from, alias_to):
         self.db.execute(
@@ -73,7 +73,7 @@ class Database:
             WHERE
                 alias = ?
             """,
-            [alias_from, alias_to]
+            [alias_to, alias_from]
         )
         self.db.commit()
 
